@@ -126,3 +126,20 @@ ok:
 	MOVD	ZR, err+96(FP)
 	BL	runtime·exitsyscall<ABIInternal>(SB)
 	RET
+
+// func rawVforkSyscall(trap uintptr, a1, a2, a3 uintptr) (r1, err uintptr)
+TEXT	·rawVforkSyscall(SB),NOSPLIT|NOFRAME,$0-48
+	MOVD	trap+0(FP), R8	// syscall entry
+	MOVD	a1+8(FP), R0
+	MOVD	a2+16(FP), R1
+	MOVD	a3+24(FP), R2
+	SVC	$SYS_syscall
+	BCC	ok
+	MOVD	$-1, R1
+	MOVD	R1, r1+32(FP)
+	MOVD	R0, err+40(FP)
+	RET
+ok:
+	MOVD	R0, r1+32(FP)
+	MOVD	ZR, err+40(FP)
+	RET

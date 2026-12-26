@@ -9,10 +9,7 @@
 // System call support for ARM, FreeBSD
 //
 
-// func Syscall(trap, a1, a2, a3 uintptr) (r1, r2, errno uintptr);
-// func Syscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2, errno uintptr);
-// func Syscall9(trap, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2, errno uintptr)
-
+// func Syscall(trap, a1, a2, a3 uintptr) (r1, r2, err uintptr);
 TEXT	·Syscall(SB),NOSPLIT,$0-28
 	BL runtime·entersyscall(SB)
 	MOVW trap+0(FP), R7 // syscall number
@@ -35,6 +32,7 @@ error:
 	BL runtime·exitsyscall(SB)
 	RET
 
+// func Syscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2, err uintptr);
 TEXT	·Syscall6(SB),NOSPLIT,$0-40
 	BL runtime·entersyscall(SB)
 	MOVW trap+0(FP), R7 // syscall number
@@ -61,6 +59,7 @@ error6:
 	BL runtime·exitsyscall(SB)
 	RET
 
+// func Syscall9(trap, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2, err uintptr)
 TEXT	·Syscall9(SB),NOSPLIT,$0-52
 	BL runtime·entersyscall(SB)
 	MOVW num+0(FP), R7 // syscall number
@@ -127,4 +126,22 @@ errorr6:
 	MOVW R3, r1+28(FP) // r1
 	MOVW R2, r2+32(FP) // r2
 	MOVW R0, err+36(FP) // errno
+	RET
+
+// func rawVforkSyscall(trap, a1, a2, a3 uintptr) (r1, err uintptr)
+TEXT	·rawVforkSyscall(SB),NOSPLIT,$0-24
+	MOVW trap+0(FP), R7 // syscall number
+	MOVW a1+4(FP), R0 // a1
+	MOVW a2+8(FP), R1 // a2
+	MOVW a3+12(FP), R2 // a3
+	SWI $0 // syscall
+	MOVW $0, R2
+	BCS errorv
+	MOVW R0, r1+16(FP) // r1
+	MOVW R2, err+20(FP) // errno
+	RET
+errorv:
+	MOVW $-1, R3
+	MOVW R3, r1+16(FP) // r1
+	MOVW R0, err+20(FP) // errno
 	RET
